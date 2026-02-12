@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tap to Reveal</title>
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #000;
+      display: grid;
+      place-items: center;
+    }
+
+    .stage {
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      touch-action: manipulation;
+    }
+
+    video, img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Image above video */
+    img {
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    video {
+      z-index: 1;
+      display: none; /* hidden until tap */
+    }
+  </style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <!-- IMPORTANT: no muted attribute -->
+  <video
+    id="revealVideo"
+    playsinline
+    preload="auto"
+  >
+    <source src="video/gender.mp4" type="video/mp4">
+  </video>
+
+  <img
+    src="images/tap.png"
+    alt="Tap to reveal"
+    id="tapImage"
+  >
+</div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const tapImage = document.getElementById('tapImage');
+  const video = document.getElementById('revealVideo');
+
+  async function start() {
+    // Show video layer
+    video.style.display = 'block';
+
+    // Reset in case of re-entry
+    video.currentTime = 0;
+
+    try {
+      // Attempt playback WITH SOUND (allowed because this is a tap)
+      await video.play();
+
+      // Only hide image once playback succeeds
+      tapImage.style.display = 'none';
+
+    } catch (err) {
+      console.log('Playback blocked:', err);
+
+      // Fallback: show controls so user can press play
+      video.setAttribute('controls', 'controls');
+    }
+  }
+
+  // Use pointerup to avoid click + touch double-fire
+  stage.addEventListener('pointerup', start, { once: true });
+</script>
+
+</body>
+</html>
